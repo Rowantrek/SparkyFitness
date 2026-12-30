@@ -17,6 +17,8 @@ interface ScheduledDoseRowProps {
   onToggle: () => void;
   onTake: () => void;
   onSkip: () => void;
+  /** Shows a pencil beside "Taken" / "Skipped" that opens the logged dose. */
+  onEdit?: () => void;
 }
 
 interface PrnDoseRowProps {
@@ -196,13 +198,31 @@ const DoseRow: React.FC<DoseRowProps> = (props) => {
       );
     }
     return (
-      <SizedActionColumn>
-        <Text className="text-sm text-text-secondary">
-          {props.status === 'taken'
-            ? t('medications.dose.taken', { defaultValue: 'Taken' })
-            : t('medications.dose.skipped', { defaultValue: 'Skipped' })}
-        </Text>
-      </SizedActionColumn>
+      <View className="flex-row items-center">
+        {props.onEdit && (
+          <TouchableOpacity
+            onPress={props.onEdit}
+            disabled={actionsDisabled}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            activeOpacity={0.6}
+            accessibilityRole="button"
+            accessibilityLabel={t('medications.dayLog.editA11y', {
+              defaultValue: 'Edit {{name}}',
+              name: title,
+            })}
+            style={{ opacity: actionsDisabled ? 0.4 : 1 }}
+          >
+            <Icon name="pencil" size={18} color={iconDecorative} />
+          </TouchableOpacity>
+        )}
+        <SizedActionColumn>
+          <Text className="text-sm text-text-secondary">
+            {props.status === 'taken'
+              ? t('medications.dose.taken', { defaultValue: 'Taken' })
+              : t('medications.dose.skipped', { defaultValue: 'Skipped' })}
+          </Text>
+        </SizedActionColumn>
+      </View>
     );
   };
 

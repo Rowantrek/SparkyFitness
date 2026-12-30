@@ -78,10 +78,11 @@ const MedicationDetailScreen: React.FC<MedicationDetailScreenProps> = ({
     med ? [med] : undefined
   );
 
-  const [iconDanger, textSecondary] = useCSSVariable([
+  const [iconDanger, textSecondary, iconDecorative] = useCSSVariable([
     '--color-icon-danger',
     '--color-text-secondary',
-  ]) as [string, string];
+    '--color-icon-decorative',
+  ]) as [string, string, string];
 
   const hasNoSchedules = !med?.schedules || med.schedules.length === 0;
   const isPrn =
@@ -120,6 +121,12 @@ const MedicationDetailScreen: React.FC<MedicationDetailScreenProps> = ({
               !assignedEntryIds.has(e.id)))
       ),
     [entries, medicationId, selectedDate, isPrn, assignedEntryIds]
+  );
+
+  const handleEditDose = useCallback(
+    (entry: MedicationEntry) =>
+      navigation.navigate('MedicationEntryEdit', { entry }),
+    [navigation]
   );
 
   const handleDelete = useCallback(() => {
@@ -302,36 +309,40 @@ const MedicationDetailScreen: React.FC<MedicationDetailScreenProps> = ({
               <Text className="text-sm font-semibold text-text-secondary mb-1">
                 {formatDateLabel(selectedDate, t, dateLocale)}
               </Text>
-              {dueDoses.map((due) => (
-                <DoseRow
-                  key={due.schedule.id}
-                  kind="scheduled"
-                  status={doseSlotStatus(entryForDue(due))}
-                  onToggle={() => toggleTaken(due)}
-                  onTake={() => logDose(due, 'taken')}
-                  onSkip={() => logDose(due, 'skipped')}
-                  title={
-                    due.schedule.time_of_day
-                      ? formatLocalizedTimeOfDay(
-                          due.schedule.time_of_day,
-                          undefined,
-                          preferences?.time_format
-                        )
-                      : localizedDescribeSchedule(
-                          t,
-                          due.schedule,
-                          preferences?.time_format
-                        )
-                  }
-                  subtitle={
-                    formatLocalizedDoseWithTotal(
-                      due.medication,
-                      due.schedule,
-                      appLocale
-                    ) ?? undefined
-                  }
-                />
-              ))}
+              {dueDoses.map((due) => {
+                const entry = entryForDue(due);
+                return (
+                  <DoseRow
+                    key={due.schedule.id}
+                    kind="scheduled"
+                    status={doseSlotStatus(entry)}
+                    onEdit={entry ? () => handleEditDose(entry) : undefined}
+                    onToggle={() => toggleTaken(due)}
+                    onTake={() => logDose(due, 'taken')}
+                    onSkip={() => logDose(due, 'skipped')}
+                    title={
+                      due.schedule.time_of_day
+                        ? formatLocalizedTimeOfDay(
+                            due.schedule.time_of_day,
+                            undefined,
+                            preferences?.time_format
+                          )
+                        : localizedDescribeSchedule(
+                            t,
+                            due.schedule,
+                            preferences?.time_format
+                          )
+                    }
+                    subtitle={
+                      formatLocalizedDoseWithTotal(
+                        due.medication,
+                        due.schedule,
+                        appLocale
+                      ) ?? undefined
+                    }
+                  />
+                );
+              })}
               {dueDoses.length === 0 && !isPrn && (
                 <Text className="text-sm text-text-muted py-2">
                   {t('medications.detail.noDoses', {
@@ -353,42 +364,65 @@ const MedicationDetailScreen: React.FC<MedicationDetailScreenProps> = ({
                       undefined
                     }
                   />
-                  {todayPrnDoses.map((dose) => (
-                    <View
-                      key={dose.id}
-                      className="flex-row items-center justify-between py-2 ml-9"
-                    >
-                      <View className="flex-1">
-                        <Text className="text-base text-text-primary">
-                          {dose.taken_at
-                            ? formatDateToTimeLabel(
-                                new Date(dose.taken_at),
-                                preferences?.time_format
-                              )
-                            : t('medications.detail.logged', {
-                                defaultValue: 'Logged',
-                              })}
-                        </Text>
-                        {dose.notes && (
-                          <Text className="text-xs text-text-muted mt-0.5">
-                            {dose.notes}
-                          </Text>
-                        )}
-                      </View>
-                      <TouchableOpacity
-                        onPress={() => handleRemoveDose(dose)}
-                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                        activeOpacity={0.6}
-                        accessibilityRole="button"
-                        accessibilityLabel={t('medications.detail.removeDose', {
-                          defaultValue: 'Remove dose',
-                        })}
-                        className="ml-3"
+                  {todayPrnDoses.map((dose) => {
+                    const timeLabel = dose.taken_at
+                      ? formatDateToTimeLabel(
+                          new Date(dose.taken_at),
+                          preferences?.time_format
+                        )
+                      : t('medications.detail.logged', {
+                          defaultValue: 'Logged',
+                        });
+                    return (
+                      <View
+                        key={dose.id}
+                        className="flex-row items-center justify-between py-2 ml-9"
                       >
-                        <Icon name="trash" size={18} color={iconDanger} />
-                      </TouchableOpacity>
-                    </View>
-                  ))}
+                        <View className="flex-1">
+                          <Text className="text-base text-text-primary">
+                            {timeLabel}
+                          </Text>
+                          {dose.notes && (
+                            <Text className="text-xs text-text-muted mt-0.5">
+                              {dose.notes}
+                            </Text>
+                          )}
+                        </View>
+                        <TouchableOpacity
+                          onPress={() => handleEditDose(dose)}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          activeOpacity={0.6}
+                          accessibilityRole="button"
+                          accessibilityLabel={t('medications.dayLog.editA11y', {
+                            defaultValue: 'Edit {{name}}',
+                            name: timeLabel,
+                          })}
+                          className="ml-3"
+                        >
+                          <Icon
+                            name="pencil"
+                            size={18}
+                            color={iconDecorative}
+                          />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => handleRemoveDose(dose)}
+                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          activeOpacity={0.6}
+                          accessibilityRole="button"
+                          accessibilityLabel={t(
+                            'medications.detail.removeDose',
+                            {
+                              defaultValue: 'Remove dose',
+                            }
+                          )}
+                          className="ml-4"
+                        >
+                          <Icon name="trash" size={18} color={iconDanger} />
+                        </TouchableOpacity>
+                      </View>
+                    );
+                  })}
                 </>
               )}
             </View>

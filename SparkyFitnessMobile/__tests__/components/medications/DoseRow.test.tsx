@@ -137,6 +137,24 @@ describe('DoseRow', () => {
     });
   });
 
+  it('opens a logged dose from the pencil when onEdit is provided', () => {
+    const onEdit = jest.fn();
+    const screen = render(
+      <DoseRow
+        kind="scheduled"
+        status="taken"
+        onToggle={jest.fn()}
+        onTake={jest.fn()}
+        onSkip={jest.fn()}
+        onEdit={onEdit}
+        title="8:00 AM"
+      />
+    );
+
+    fireEvent.press(screen.getByLabelText('Edit 8:00 AM'));
+    expect(onEdit).toHaveBeenCalled();
+  });
+
   describe('prn', () => {
     it('logs from the circle and shows the day count', () => {
       const onLog = jest.fn();
