@@ -327,18 +327,6 @@ describe('MedicationDetailScreen', () => {
     expect(screen.queryByText('Log')).toBeNull();
   });
 
-  it('opens the edit screen from the pencil on a logged scheduled dose', () => {
-    const entry = buildEntry({ status: 'skipped' });
-    mockEntryForDue.mockReturnValue(entry);
-    const screen = setupScreen(buildMedication());
-
-    fireEvent.press(screen.getByLabelText('Edit 8:00 AM'));
-    expect(mockNavigation.navigate).toHaveBeenCalledWith(
-      'MedicationEntryEdit',
-      { entry }
-    );
-  });
-
   it('opens the edit screen for the as-needed dose whose pencil is pressed', () => {
     const entries = ['prn-1', 'prn-2'].map((id) =>
       buildEntry({
@@ -357,7 +345,8 @@ describe('MedicationDetailScreen', () => {
     );
   });
 
-  it('offers no pencil on a dose that is not logged', () => {
+  it('offers no pencil on a scheduled dose, even once logged', () => {
+    mockEntryForDue.mockReturnValue(buildEntry({ status: 'taken' }));
     const screen = setupScreen(buildMedication());
 
     expect(screen.queryByTestId('icon-pencil')).toBeNull();

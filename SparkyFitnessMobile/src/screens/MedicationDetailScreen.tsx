@@ -309,40 +309,36 @@ const MedicationDetailScreen: React.FC<MedicationDetailScreenProps> = ({
               <Text className="text-sm font-semibold text-text-secondary mb-1">
                 {formatDateLabel(selectedDate, t, dateLocale)}
               </Text>
-              {dueDoses.map((due) => {
-                const entry = entryForDue(due);
-                return (
-                  <DoseRow
-                    key={due.schedule.id}
-                    kind="scheduled"
-                    status={doseSlotStatus(entry)}
-                    onEdit={entry ? () => handleEditDose(entry) : undefined}
-                    onToggle={() => toggleTaken(due)}
-                    onTake={() => logDose(due, 'taken')}
-                    onSkip={() => logDose(due, 'skipped')}
-                    title={
-                      due.schedule.time_of_day
-                        ? formatLocalizedTimeOfDay(
-                            due.schedule.time_of_day,
-                            undefined,
-                            preferences?.time_format
-                          )
-                        : localizedDescribeSchedule(
-                            t,
-                            due.schedule,
-                            preferences?.time_format
-                          )
-                    }
-                    subtitle={
-                      formatLocalizedDoseWithTotal(
-                        due.medication,
-                        due.schedule,
-                        appLocale
-                      ) ?? undefined
-                    }
-                  />
-                );
-              })}
+              {dueDoses.map((due) => (
+                <DoseRow
+                  key={due.schedule.id}
+                  kind="scheduled"
+                  status={doseSlotStatus(entryForDue(due))}
+                  onToggle={() => toggleTaken(due)}
+                  onTake={() => logDose(due, 'taken')}
+                  onSkip={() => logDose(due, 'skipped')}
+                  title={
+                    due.schedule.time_of_day
+                      ? formatLocalizedTimeOfDay(
+                          due.schedule.time_of_day,
+                          undefined,
+                          preferences?.time_format
+                        )
+                      : localizedDescribeSchedule(
+                          t,
+                          due.schedule,
+                          preferences?.time_format
+                        )
+                  }
+                  subtitle={
+                    formatLocalizedDoseWithTotal(
+                      due.medication,
+                      due.schedule,
+                      appLocale
+                    ) ?? undefined
+                  }
+                />
+              ))}
               {dueDoses.length === 0 && !isPrn && (
                 <Text className="text-sm text-text-muted py-2">
                   {t('medications.detail.noDoses', {
